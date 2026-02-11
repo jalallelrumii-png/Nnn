@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KASIR X - PREMIUM</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <style>
+        :root { --primary: #6366f1; --dark: #0f172a; --card: #1e293b; --text: #f8fafc; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { 
+            background: var(--dark); color: var(--text); font-family: 'Inter', system-ui, sans-serif;
+            margin: 0; display: flex; justify-content: center; min-height: 100vh;
+            user-select: none; -webkit-user-select: none;
+        }
+        .app-container { width: 100%; max-width: 450px; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+        
+        .header-pro { text-align: left; padding: 20px 0; }
+        .header-pro h1 { font-size: 2rem; font-weight: 800; margin: 0; background: linear-gradient(to right, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .glass-card { 
+            background: var(--card); border-radius: 24px; padding: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        input { 
+            width: 100%; background: #334155; border: none; padding: 16px; border-radius: 12px;
+            color: white; font-size: 1rem; margin-bottom: 12px; outline: none; border: 1px solid transparent;
+        }
+        input:focus { border-color: var(--primary); }
+        
+        .btn-glam { 
+            width: 100%; background: var(--primary); color: white; border: none; padding: 16px;
+            border-radius: 12px; font-weight: 700; font-size: 1rem; cursor: pointer;
+            transition: transform 0.2s; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+        .btn-glam:active { transform: scale(0.95); }
+
+        .item-list { margin-top: 10px; display: flex; flex-direction: column; gap: 12px; max-height: 350px; overflow-y: auto; }
+        .item-card { 
+            background: rgba(255,255,255,0.03); padding: 15px; border-radius: 16px;
+            display: flex; justify-content: space-between; align-items: center;
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .total-box { 
+            margin-top: auto; background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            padding: 24px; border-radius: 24px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .total-label { font-size: 0.9rem; opacity: 0.8; font-weight: 600; }
+        .total-price { font-size: 1.8rem; font-weight: 900; }
+
+        .delete-btn { color: #f87171; background: none; border: none; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header-pro">
+        <h1>KASIR X</h1>
+        <div style="font-size: 0.8rem; opacity: 0.5;">PREMIUM OFFLINE SYSTEM</div>
+    </div>
+
+    <div class="glass-card">
+        <input type="text" id="pName" placeholder="Nama Produk">
+        <input type="number" id="pPrice" placeholder="Harga">
+        <button class="btn-glam" onclick="addItem()">TAMBAH TRANSAKSI</button>
+    </div>
+
+    <div id="itemList" class="item-list">
+        </div>
+
+    <div class="total-box">
+        <div>
+            <div class="total-label">TOTAL TAGIHAN</div>
+            <div class="total-price" id="totalVal">Rp 0</div>
+        </div>
+        <button onclick="resetAll()" style="background: rgba(255,255,255,0.2); border: none; color: white; padding: 8px 12px; border-radius: 8px; font-size: 0.7rem; cursor: pointer;">RESET</button>
+    </div>
+</div>
+
+<script>
+    let cart = [];
+    function addItem() {
+        const n = document.getElementById('pName'), p = document.getElementById('pPrice');
+        if(!n.value || !p.value) return;
+        cart.push({id: Date.now(), name: n.value, price: parseInt(p.value)});
+        n.value = ''; p.value = ''; n.focus();
+        render();
+    }
+    function deleteItem(id) { cart = cart.filter(c => c.id !== id); render(); }
+    function resetAll() { if(confirm('Hapus semua?')) { cart = []; render(); } }
+    function render() {
+        const list = document.getElementById('itemList');
+        let total = 0;
+        list.innerHTML = cart.map(item => {
+            total += item.price;
+            return `
+                <div class="item-card">
+                    <div>
+                        <div style="font-weight: 700;">${item.name}</div>
+                        <div style="font-size: 0.8rem; color: #818cf8;">Rp ${item.price.toLocaleString()}</div>
+                    </div>
+                    <button class="delete-btn" onclick="deleteItem(${item.id})">HAPUS</button>
+                </div>
+            `;
+        }).join('');
+        document.getElementById('totalVal').innerText = "Rp " + total.toLocaleString();
+    }
+
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('sw.js');
+        });
+    }
+</script>
+</body>
+</html>
